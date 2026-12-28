@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "Covoiturage",
@@ -9,7 +8,8 @@
     "userInterfaceStyle": "light",
     "scheme": "covoiturage",
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "expo-secure-store"
     ],
     "ios": {
       "supportsTablet": true
