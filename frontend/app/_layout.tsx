@@ -17,7 +17,10 @@ function RootNavigator() {
 
       <Stack.Protected guard={!!salarie}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="trips/[id]" />
+        <Stack.Screen
+          name="trips/[id]"
+          options={{ headerShown: true, title: "Trajet", headerBackTitle: "Retour" }}
+        />
         <Stack.Screen name="trips/my-trips" />
       </Stack.Protected>
     </Stack>
