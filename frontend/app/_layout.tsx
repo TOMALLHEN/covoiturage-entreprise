@@ -21,7 +21,10 @@ function RootNavigator() {
           name="trips/[id]"
           options={{ headerShown: true, title: "Trajet", headerBackTitle: "Retour" }}
         />
-        <Stack.Screen name="trips/my-trips" />
+        <Stack.Screen
+          name="trips/my-trips"
+          options={{ headerShown: true, title: "Mes trajets", headerBackTitle: "Retour" }}
+        />
       </Stack.Protected>
     </Stack>
   );

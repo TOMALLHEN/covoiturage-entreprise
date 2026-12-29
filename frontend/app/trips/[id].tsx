@@ -48,7 +48,11 @@ export default function TripScreen() {
   const isDriver = trajet.idConducteur === salarie?.idSalarie;
 
   return (
-    <ScrollView style={theme.layout.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+     style={theme.layout.screen} 
+     contentContainerStyle={styles.content}
+     contentInsetAdjustmentBehavior="automatic"
+    >
       <Text style={styles.label}>Départ</Text>
       <Text style={styles.value}>{trajet.adresseDepart}</Text>
       <Text style={styles.value}>{formatDateTime(trajet.departPrevuLe)}</Text>

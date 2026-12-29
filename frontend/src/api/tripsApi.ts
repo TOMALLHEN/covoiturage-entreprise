@@ -29,3 +29,7 @@ export function createTrip(trajet: NouveauTrajet) {
     body: JSON.stringify(trajet),
   });
 }
+
+export function getMyTrips() {
+  return apiFetch<Trajet[]>("/api/trajets/mes-trajets");
+}
