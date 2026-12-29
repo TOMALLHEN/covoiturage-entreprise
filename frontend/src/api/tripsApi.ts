@@ -8,3 +8,24 @@ export function getTrips() {
 export function getTrip(id: number) {
   return apiFetch<Trajet>(`/api/trajets/${id}`);
 }
+
+export type NouveauTrajet = Pick<
+  Trajet,
+  | "adresseDepart"
+  | "latitudeDepart"
+  | "longitudeDepart"
+  | "adresseArrivee"
+  | "latitudeArrivee"
+  | "longitudeArrivee"
+  | "departPrevuLe"
+  | "arriveePrevueLe"
+  | "placesProposees"
+  | "idVehicule"
+>;
+
+export function createTrip(trajet: NouveauTrajet) {
+  return apiFetch<Trajet>("/api/trajets", {
+    method: "POST",
+    body: JSON.stringify(trajet),
+  });
+}
