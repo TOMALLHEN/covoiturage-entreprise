@@ -16,3 +16,11 @@ export async function getServiceSchedules(idPoste: number) {
     horaires: horaires.filter((h) => h.idService === poste.idService),
   };
 }
+
+export function getPostes() {
+  return apiFetch<Poste[]>("/api/postes");
+}
+
+export function getSchedules() {
+  return apiFetch<Horaire[]>("/api/horaires");
+}
