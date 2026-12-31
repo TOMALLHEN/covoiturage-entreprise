@@ -1,7 +1,9 @@
-import { Link } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text } from "react-native";
 import { ApiError } from "../../src/api/apiClient";
+import { AppHeader } from "../../src/components/AppHeader";
+import { Input } from "../../src/components/Input";
 import { useAuth } from "../../src/context/AuthContext";
 import { loginStyles as styles } from "../../src/styles/auth/login.styles";
 import { theme } from "../../src/theme";
@@ -38,41 +40,34 @@ export default function LoginScreen() {
       style={theme.layout.screen}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ScrollView contentContainerStyle={theme.layout.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
-          <Text style={styles.title}>Covoiturage</Text>
-          <Text style={styles.subtitle}>Vos trajets entre collègues</Text>
-        </View>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <AppHeader title="Heureux de vous revoir." subtitle="Connectez-vous à votre espace." />
 
-        <View style={styles.form}>
-          <Text style={styles.heading}>Connexion</Text>
+        <Input
+          label="Adresse e-mail"
+          placeholder="prenom.nom@exemple.fr"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+        />
+        <Input label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry />
 
-          <Text style={styles.label}>E-mail</Text>
-          <TextInput
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="email-address"
-          />
+        {error ? <Text style={styles.error}>{error}</Text> : null}
 
-          <Text style={styles.label}>Mot de passe</Text>
-          <TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry />
+        <Pressable style={styles.button} onPress={handleLogin} disabled={submitting}>
+          <Text style={styles.buttonText}>
+            {submitting ? "Connexion..." : "Se connecter"}
+          </Text>
+        </Pressable>
 
-          {error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : null}
-
-          <Pressable style={styles.button} onPress={handleLogin} disabled={submitting}>
-            <Text style={styles.buttonText}>{submitting ? "Connexion..." : "Se connecter"}</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.registerContainer}>
-          <Text style={styles.registerText}>Pas encore de compte ?</Text>
-          <Link href="/auth/register" style={styles.registerLink}>
-            Créer un compte
-          </Link>
-        </View>
+        <Pressable
+          style={[styles.button, styles.secondaryButton]}
+          onPress={() => router.push("/auth/register")}
+        >
+          <Text style={styles.buttonText}>Créer un compte</Text>
+        </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
   );

@@ -4,7 +4,16 @@ import { theme } from "../../theme";
 export const registerStyles = StyleSheet.create({
   content: {
     padding: theme.spacing.lg,
-    paddingTop: theme.spacing.xl * 2,
+    paddingTop: 64,
+  },
+
+  row: {
+    flexDirection: "row",
+    gap: theme.spacing.md,
+  },
+
+  half: {
+    flex: 1,
   },
 
   options: {
@@ -19,6 +28,7 @@ export const registerStyles = StyleSheet.create({
     borderColor: theme.colors.border,
     borderRadius: theme.radius.lg,
     padding: theme.spacing.sm,
+    backgroundColor: theme.colors.surface,
   },
 
   selected: {

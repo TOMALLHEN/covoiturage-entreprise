@@ -5,6 +5,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { ApiError } from "../../src/api/apiClient";
 import { register } from "../../src/api/authApi";
 import { getPostes, getSchedules } from "../../src/api/schedulesApi";
+import { AppHeader } from "../../src/components/AppHeader";
 import { Input } from "../../src/components/Input";
 import { useAuth } from "../../src/context/AuthContext";
 import { loginStyles } from "../../src/styles/auth/login.styles";
@@ -99,10 +100,16 @@ export default function RegisterScreen() {
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
-      <Text style={loginStyles.heading}>Créer un compte</Text>
+      <AppHeader title="Créer mon compte" subtitle="Vos informations professionnelles." />
 
-      <Input label="Nom" value={form.nom} onChangeText={(v) => update("nom", v)} />
-      <Input label="Prénom" value={form.prenom} onChangeText={(v) => update("prenom", v)} />
+      <View style={styles.row}>
+        <View style={styles.half}>
+          <Input label="Prénom" value={form.prenom} onChangeText={(v) => update("prenom", v)} />
+        </View>
+        <View style={styles.half}>
+          <Input label="Nom" value={form.nom} onChangeText={(v) => update("nom", v)} />
+        </View>
+      </View>
       <Input
         label="E-mail"
         value={form.email}
@@ -113,6 +120,7 @@ export default function RegisterScreen() {
       />
       <Input
         label="Mot de passe"
+        placeholder="8 caractères minimum"
         value={form.motDePasse}
         onChangeText={(v) => update("motDePasse", v)}
         secureTextEntry
@@ -144,7 +152,7 @@ export default function RegisterScreen() {
 
       {horairesDuService.length > 0 ? (
         <>
-          <Text style={loginStyles.label}>Horaire</Text>
+          <Text style={loginStyles.label}>Horaire • facultatif</Text>
           <View style={styles.options}>
             {horairesDuService.map((h) => (
               <Pressable
@@ -165,12 +173,12 @@ export default function RegisterScreen() {
 
       <Pressable style={loginStyles.button} onPress={handleRegister} disabled={submitting}>
         <Text style={loginStyles.buttonText}>
-          {submitting ? "Inscription..." : "S'inscrire"}
+          {submitting ? "Inscription..." : "Créer mon compte"}
         </Text>
       </Pressable>
 
       <Link href="/auth/login" style={styles.link}>
-        J'ai déjà un compte
+        Déjà inscrit ? Se connecter
       </Link>
     </ScrollView>
   );
