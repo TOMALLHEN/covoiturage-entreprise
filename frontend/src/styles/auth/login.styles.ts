@@ -52,7 +52,7 @@ export const loginStyles = StyleSheet.create({
 
   button: {
     height: 52,
-    backgroundColor: theme.colors.primary,
+    backgroundColor: theme.colors.accent,
     borderRadius: theme.radius.md,
     justifyContent: "center",
     alignItems: "center",
@@ -60,7 +60,7 @@ export const loginStyles = StyleSheet.create({
   },
 
   buttonText: {
-    color: theme.colors.surface,
+    color: theme.colors.text,
     fontSize: theme.typography.body,
     fontWeight: "bold",
   },

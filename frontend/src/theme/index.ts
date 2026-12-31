@@ -3,15 +3,16 @@
 
 
 export const theme = {
-  colors: {
-    primary: "#176B57",
-    primaryLight: "#E5F2ED",
-    background: "#F5F7F6",
+   colors: {
+    accent: "#FBE216",
+    primary: "#171719",
+    primaryLight: "#E9F3EC",
+    background: "#F5F5F5",
     surface: "#FFFFFF",
-    text: "#172B25",
-    textSecondary: "#718078",
-    border: "#E5EBE7",
-    success: "#23865B",
+    text: "#171719",
+    textSecondary: "#727279",
+    border: "#E4E1EA",
+    success: "#25784B",
     error: "#D64545",
     warning: "#E6A23C",
   },
@@ -44,7 +45,7 @@ export const theme = {
   layout: {
     screen: {
       flex: 1,
-      backgroundColor: "#F5F7F6",
+      backgroundColor: "#F5F5F5",
     },
     content: {
       flexGrow: 1,

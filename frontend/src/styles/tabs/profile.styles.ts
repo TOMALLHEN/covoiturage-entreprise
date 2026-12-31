@@ -33,6 +33,6 @@ export const profileStyles = StyleSheet.create({
   mine: {
     fontSize: theme.typography.subtitle,
     fontWeight: "bold",
-    color: theme.colors.primary,
+    color: theme.colors.success,
   },
 });
