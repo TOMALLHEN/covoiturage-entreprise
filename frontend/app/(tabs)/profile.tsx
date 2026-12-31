@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
@@ -71,15 +71,11 @@ export default function ProfileScreen() {
               ))}
             </>
           ) : null}
-          
+
         </View>
       ) : null}
 
       {error ? <Text style={styles.text}>{error}</Text> : null}
-
-      <Pressable style={loginStyles.button} onPress={() => router.push("/trips/my-trips")}>
-        <Text style={loginStyles.buttonText}>Mes trajets</Text>
-      </Pressable>
 
       <Pressable style={loginStyles.button} onPress={logout}>
         <Text style={loginStyles.buttonText}>Se déconnecter</Text>
