@@ -29,7 +29,10 @@ export default function TabsLayout() {
         name="index"
         options={{ title: "Accueil", headerShown: false, tabBarIcon: icon("home-outline") }}
       />
-      <Tabs.Screen name="search" options={{ title: "Trajets", tabBarIcon: icon("search-outline") }} />
+      <Tabs.Screen
+        name="search"
+        options={{ title: "Trajets", headerShown: false, tabBarIcon: icon("search-outline") }}
+      /> 
       <Tabs.Screen
         name="my-trips"
         options={{ title: "Mes trajets", tabBarIcon: icon("calendar-outline") }}

@@ -1,10 +1,3 @@
-// "2027-01-05T08:30:00" devient "05/01 à 08:30"
-export function formatDateTime(value: string) {
-  const [date, time] = value.split("T");
-  const [, month, day] = date.split("-");
-  return `${day}/${month} à ${time.slice(0, 5)}`;
-}
-
 // "05/01/2027" et "08:30" deviennent une Date, ou null si la saisie est fausse
 export function parseDateTime(date: string, time: string) {
   const d = date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
@@ -22,4 +15,29 @@ export function parseDateTime(date: string, time: string) {
 export function toApiDateTime(date: Date) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:00`;
+}
+
+// "2027-01-05T08:30:00" devient "08:30"
+export function formatTime(value: string) {
+  return value.split("T")[1].slice(0, 5);
+}
+
+// "aujourd'hui", "demain" ou "le 05/01"
+export function formatDay(value: string) {
+  const day = value.split("T")[0];
+  const date = new Date();
+  if (day === toApiDateTime(date).split("T")[0]) {
+    return "aujourd'hui";
+  }
+  date.setDate(date.getDate() + 1);
+  if (day === toApiDateTime(date).split("T")[0]) {
+    return "demain";
+  }
+  const [, month, number] = day.split("-");
+  return `le ${number}/${month}`;
+}
+
+// Durée du trajet en minutes
+export function durationMinutes(start: string, end: string) {
+  return Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60000);
 }

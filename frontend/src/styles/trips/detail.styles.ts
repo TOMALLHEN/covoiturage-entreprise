@@ -6,8 +6,34 @@ export const detailStyles = StyleSheet.create({
     padding: theme.spacing.lg,
   },
 
-  label: {
+  title: {
+    fontSize: 27,
+    fontWeight: "bold",
+    color: theme.colors.text,
+  },
+
+  hours: {
+    marginTop: theme.spacing.xl,
+    fontSize: theme.typography.heading,
+    fontWeight: "bold",
+    color: theme.colors.text,
+  },
+
+  card: {
     marginTop: theme.spacing.md,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.surface,
+  },
+
+  cardTitle: {
+    fontSize: theme.typography.body,
+    fontWeight: "bold",
+    color: theme.colors.text,
+  },
+
+  label: {
+    marginTop: theme.spacing.xs,
     fontSize: theme.typography.small,
     color: theme.colors.textSecondary,
   },

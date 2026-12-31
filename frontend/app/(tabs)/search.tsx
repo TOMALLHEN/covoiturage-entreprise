@@ -1,9 +1,11 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, Switch, Text, View } from "react-native";
+import { FlatList, Text, View } from "react-native";
 
 import { apiFetch } from "../../src/api/apiClient";
 import { getTrips } from "../../src/api/tripsApi";
+import { AppHeader } from "../../src/components/AppHeader";
+import { Chip } from "../../src/components/Chip";
 import { Input } from "../../src/components/Input";
 import { TripCard } from "../../src/components/TripCard";
 import { useAuth } from "../../src/context/AuthContext";
@@ -11,6 +13,7 @@ import { searchStyles as styles } from "../../src/styles/tabs/search.styles";
 import { theme } from "../../src/theme";
 import type { Horaire } from "../../src/types/schedule.types";
 import type { Trajet } from "../../src/types/trip.types";
+import { formatDay } from "../../src/utils/dateUtils";
 import { isCompatible } from "../../src/utils/scheduleUtils";
 
 export default function SearchScreen() {
@@ -18,6 +21,8 @@ export default function SearchScreen() {
   const [trajets, setTrajets] = useState<Trajet[]>([]);
   const [horaire, setHoraire] = useState<Horaire | null>(null);
   const [depart, setDepart] = useState("");
+  const [arrivee, setArrivee] = useState("");
+  const [demain, setDemain] = useState(false);
   const [compatibles, setCompatibles] = useState(false);
   const [error, setError] = useState("");
 
@@ -43,6 +48,8 @@ export default function SearchScreen() {
       trajet.idConducteur !== salarie?.idSalarie &&
       new Date(trajet.departPrevuLe) > new Date() &&
       trajet.adresseDepart.toLowerCase().includes(depart.trim().toLowerCase()) &&
+      trajet.adresseArrivee.toLowerCase().includes(arrivee.trim().toLowerCase()) &&
+      (!demain || formatDay(trajet.departPrevuLe) === "demain") &&
       (!compatibles || !horaire || isCompatible(trajet, horaire))
   );
 
@@ -55,27 +62,32 @@ export default function SearchScreen() {
       keyExtractor={(trajet) => String(trajet.idTrajet)}
       ListHeaderComponent={
         <>
-          <Text style={styles.title}>Trouver un conducteur</Text>
-          <Text style={styles.hint}>
-            Indiquez d'où vous partez, puis touchez un trajet pour le réserver.
-          </Text>
+          <AppHeader title="Trouver un trajet" subtitle="Choisissez votre départ et votre arrivée." />
 
-          <Input
-            label="D'où partez-vous ?"
-            placeholder="Exemple : Arras"
-            value={depart}
-            onChangeText={setDepart}
-          />
-
-          {horaire ? (
-            <View style={styles.filter}>
-              <Text style={styles.label}>Seulement aux heures de mon travail</Text>
-              <Switch value={compatibles} onValueChange={setCompatibles} />
+          <View style={styles.row}>
+            <View style={styles.half}>
+              <Input label="Départ" placeholder="Arras" value={depart} onChangeText={setDepart} />
             </View>
-          ) : null}
+            <View style={styles.half}>
+              <Input label="Arrivée" placeholder="CESI" value={arrivee} onChangeText={setArrivee} />
+            </View>
+          </View>
+
+          <View style={styles.chips}>
+            <Chip label="Demain" active={demain} onPress={() => setDemain(!demain)} />
+            {horaire ? (
+              <Chip
+                label="Mon horaire"
+                active={compatibles}
+                onPress={() => setCompatibles(!compatibles)}
+              />
+            ) : null}
+            <Chip label="+ Proposer" onPress={() => router.push("/publish")} />
+          </View>
+
+          <Text style={styles.count}>{resultats.length} trajet(s) correspondent</Text>
         </>
       }
-
       renderItem={({ item }) => (
         <TripCard
           trajet={item}
@@ -85,7 +97,7 @@ export default function SearchScreen() {
         />
       )}
       ListEmptyComponent={
-        <Text style={styles.message}>{error || "Aucun conducteur trouvé."}</Text>
+        <Text style={styles.message}>{error || "Aucun trajet trouvé."}</Text>
       }
     />
   );

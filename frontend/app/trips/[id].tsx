@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, Text } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { ApiError } from "../../src/api/apiClient";
 import { bookTrip } from "../../src/api/bookingsApi";
 import { getTrip } from "../../src/api/tripsApi";
@@ -9,7 +9,7 @@ import { loginStyles } from "../../src/styles/auth/login.styles";
 import { detailStyles as styles } from "../../src/styles/trips/detail.styles";
 import { theme } from "../../src/theme";
 import type { Trajet } from "../../src/types/trip.types";
-import { formatDateTime } from "../../src/utils/dateUtils";
+import { durationMinutes, formatDay, formatTime } from "../../src/utils/dateUtils";
 
 export default function TripScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -49,20 +49,29 @@ export default function TripScreen() {
 
   return (
     <ScrollView
-     style={theme.layout.screen} 
-     contentContainerStyle={styles.content}
-     contentInsetAdjustmentBehavior="automatic"
+      style={theme.layout.screen}
+      contentContainerStyle={styles.content}
+      contentInsetAdjustmentBehavior="automatic"
     >
-      <Text style={styles.label}>Départ</Text>
-      <Text style={styles.value}>{trajet.adresseDepart}</Text>
-      <Text style={styles.value}>{formatDateTime(trajet.departPrevuLe)}</Text>
+      <Text style={styles.title}>Votre trajet</Text>
+      <Text style={styles.label}>Départ {formatDay(trajet.departPrevuLe)}</Text>
 
-      <Text style={styles.label}>Arrivée</Text>
-      <Text style={styles.value}>{trajet.adresseArrivee}</Text>
-      <Text style={styles.value}>{formatDateTime(trajet.arriveePrevueLe)}</Text>
+      <Text style={styles.hours}>
+        {formatTime(trajet.departPrevuLe)} → {formatTime(trajet.arriveePrevueLe)}
+      </Text>
+      <Text style={styles.label}>
+        {durationMinutes(trajet.departPrevuLe, trajet.arriveePrevueLe)} min estimées ·{" "}
+        {trajet.placesProposees} place(s) proposée(s)
+      </Text>
 
-      <Text style={styles.label}>Places proposées</Text>
-      <Text style={styles.value}>{trajet.placesProposees}</Text>
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Point de rendez-vous</Text>
+        <Text style={styles.label}>{trajet.adresseDepart}</Text>
+      </View>
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Arrivée</Text>
+        <Text style={styles.label}>{trajet.adresseArrivee}</Text>
+      </View>
 
       {isDriver ? (
         <Text style={styles.message}>Vous conduisez ce trajet.</Text>
@@ -73,7 +82,7 @@ export default function TripScreen() {
           disabled={submitting}
         >
           <Text style={loginStyles.buttonText}>
-            {submitting ? "Réservation..." : "Réserver une place"}
+            {submitting ? "Réservation..." : "Confirmer ma réservation"}
           </Text>
         </Pressable>
       )}

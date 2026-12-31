@@ -4,27 +4,37 @@ import { theme } from "../../theme";
 export const tripCardStyles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.xl,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.md,
   },
 
-  date: {
-    fontSize: theme.typography.small,
-    fontWeight: "bold",
-    color: theme.colors.primary,
+  top: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: theme.spacing.sm,
   },
 
-  address: {
-    fontSize: theme.typography.body,
+  time: {
+    fontSize: 24,
+    fontWeight: "bold",
     color: theme.colors.text,
   },
 
   seats: {
-    marginTop: theme.spacing.sm,
+    fontSize: theme.typography.small,
+    color: theme.colors.text,
+  },
+
+  route: {
+    fontSize: theme.typography.body,
+    fontWeight: "bold",
+    color: theme.colors.text,
+  },
+
+  info: {
+    marginTop: theme.spacing.xs,
     fontSize: theme.typography.small,
     color: theme.colors.textSecondary,
   },
