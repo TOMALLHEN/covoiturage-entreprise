@@ -35,15 +35,20 @@ export default function TabsLayout() {
       /> 
       <Tabs.Screen
         name="my-trips"
-        options={{ title: "Mes trajets", tabBarIcon: icon("calendar-outline") }}
+        options={{ title: "Mes trajets", headerShown: false, tabBarIcon: icon("calendar-outline") }}
       />
       <Tabs.Screen
         name="leaderboard"
         options={{ title: "Classement", tabBarIcon: icon("trophy-outline") }}
       />
-      <Tabs.Screen name="profile" options={{ title: "Profil", tabBarIcon: icon("person-outline") }} />
+      <Tabs.Screen
+        name="profile"
+        options={{ title: "Profil", headerShown: false, tabBarIcon: icon("person-outline") }}
+      />      
       {/* Accessible depuis l'accueil, sans onglet */}
-      <Tabs.Screen name="publish" options={{ title: "Proposer un trajet", href: null }} />
-    </Tabs>
+      <Tabs.Screen 
+        name="publish"
+        options={{ title: "Proposer un trajet", href: null }} />
+      </Tabs>
   );
 }

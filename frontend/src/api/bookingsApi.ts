@@ -17,3 +17,14 @@ export function cancelBooking(id: number) {
     method: "POST",
   });
 }
+
+// Réservations d'un de mes trajets (réservé au conducteur)
+export function getTripBookings(idTrajet: number) {
+  return apiFetch<Participation[]>(`/api/participations/trajet/${idTrajet}`);
+}
+
+export function validateBooking(id: number) {
+  return apiFetch<Participation>(`/api/participations/${id}/validation`, {
+    method: "POST",
+  });
+}

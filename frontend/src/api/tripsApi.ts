@@ -33,3 +33,9 @@ export function createTrip(trajet: NouveauTrajet) {
 export function getMyTrips() {
   return apiFetch<Trajet[]>("/api/trajets/mes-trajets");
 }
+
+export function cancelTrip(id: number) {
+  return apiFetch<Trajet>(`/api/trajets/${id}/annulation`, {
+    method: "POST",
+  });
+}

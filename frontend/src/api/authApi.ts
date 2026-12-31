@@ -5,6 +5,15 @@ export function getMyProfile() {
   return apiFetch<Salarie>("/api/salaries/me");
 }
 
+export type Profil = Pick<Salarie, "nom" | "prenom" | "adresseDomicile">;
+
+export function updateMyProfile(profil: Profil) {
+  return apiFetch<Salarie>("/api/salaries/me", {
+    method: "PUT",
+    body: JSON.stringify(profil),
+  });
+}
+
 export type Inscription = {
   nom: string;
   prenom: string;

@@ -1,7 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { ApiError, clearCredentials, setCredentials } from "../api/apiClient";
-import { getMyProfile } from "../api/authApi";
+import { getMyProfile, updateMyProfile, type Profil } from "../api/authApi";
 import type { Salarie } from "../types/user.types";
 
 const STORAGE_KEY = "credentials";
@@ -11,6 +11,7 @@ type AuthContextValue = {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  updateProfile: (profil: Profil) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -37,6 +38,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSalarie(null);
   }
 
+  async function updateProfile(profil: Profil) {
+    setSalarie(await updateMyProfile(profil));
+  }
+
   // Reconnexion automatique au demarrage
   useEffect(() => {
     async function restore() {
@@ -59,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ salarie, loading, login, logout }}>
+    <AuthContext.Provider value={{ salarie, loading, login, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

@@ -4,6 +4,27 @@ import { theme } from "../../theme";
 export const profileStyles = StyleSheet.create({
   content: {
     padding: theme.spacing.lg,
+    paddingTop: 64,
+  },
+
+  row: {
+    flexDirection: "row",
+    gap: theme.spacing.md,
+  },
+
+  half: {
+    flex: 1,
+  },
+
+  link: {
+    textAlign: "center",
+    marginBottom: theme.spacing.md,
+    color: theme.colors.text,
+  },
+
+  email: {
+    marginBottom: theme.spacing.md,
+    color: theme.colors.textSecondary,
   },
 
   card: {
@@ -14,25 +35,20 @@ export const profileStyles = StyleSheet.create({
   },
 
   title: {
-    fontSize: theme.typography.subtitle,
+    fontSize: theme.typography.body,
     fontWeight: "bold",
     color: theme.colors.text,
   },
 
   text: {
-    fontSize: theme.typography.body,
-    color: theme.colors.textSecondary,
-  },
-
-  section: {
-    marginTop: theme.spacing.md,
+    marginTop: theme.spacing.xs,
     fontSize: theme.typography.small,
     color: theme.colors.textSecondary,
   },
 
-  mine: {
-    fontSize: theme.typography.subtitle,
-    fontWeight: "bold",
-    color: theme.colors.success,
+  note: {
+    marginTop: theme.spacing.lg,
+    fontSize: theme.typography.small,
+    color: theme.colors.textSecondary,
   },
 });
