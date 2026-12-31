@@ -2,6 +2,18 @@ import { StyleSheet } from "react-native";
 import { theme } from "../../theme";
 
 export const searchStyles = StyleSheet.create({
+    
+  title: {
+    fontSize: theme.typography.subtitle,
+    fontWeight: "bold",
+    color: theme.colors.text,
+  },
+
+  hint: {
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.md,
+  },
+
   list: {
     padding: theme.spacing.md,
   },

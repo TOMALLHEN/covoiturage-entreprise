@@ -7,11 +7,13 @@ import { useAuth } from "../../src/context/AuthContext";
 import { loginStyles } from "../../src/styles/auth/login.styles";
 import { profileStyles as styles } from "../../src/styles/tabs/profile.styles";
 import { theme } from "../../src/theme";
+import type { Horaire } from "../../src/types/schedule.types";
 
 type Planning = Awaited<ReturnType<typeof getServiceSchedules>>;
 
-// "09:00:00" devient "09:00"
-const formatHour = (value: string) => value.slice(0, 5);
+// Exemple : "09:00 - 17:00"
+const formatRange = (h: Horaire) =>
+  `${h.heureDebut.slice(0, 5)} - ${h.heureFin.slice(0, 5)}`;
 
 export default function ProfileScreen() {
   const { salarie, logout } = useAuth();
@@ -31,6 +33,10 @@ export default function ProfileScreen() {
     }, [salarie])
   );
 
+  // Sépare mon horaire de ceux des autres équipes
+  const monHoraire = planning?.horaires.find((h) => h.id === salarie?.idHoraire);
+  const autres = planning?.horaires.filter((h) => h.id !== salarie?.idHoraire) ?? [];
+
   return (
     <ScrollView style={theme.layout.screen} contentContainerStyle={styles.content}>
       {/* Identité */}
@@ -42,25 +48,30 @@ export default function ProfileScreen() {
         <Text style={styles.text}>{salarie?.adresseDomicile}</Text>
       </View>
 
-      {/* Horaires du service */}
+      {/* Travail et horaires */}
       {planning ? (
         <View style={styles.card}>
-          <Text style={styles.title}>Service {planning.service.nom}</Text>
-          <Text style={styles.text}>Poste : {planning.poste.nom}</Text>
+          <Text style={styles.title}>Mon travail</Text>
+          <Text style={styles.text}>
+            {planning.poste.nom} · {planning.service.nom}
+          </Text>
 
-          {planning.horaires.length === 0 ? (
-            <Text style={styles.text}>Aucun horaire renseigné.</Text>
+          <Text style={styles.section}>Mon horaire</Text>
+          <Text style={styles.mine}>
+            {monHoraire ? formatRange(monHoraire) : "Non renseigné"}
+          </Text>
+
+          {autres.length > 0 ? (
+            <>
+              <Text style={styles.section}>Autres équipes du service</Text>
+              {autres.map((h) => (
+                <Text key={h.id} style={styles.text}>
+                  {h.libelle} : {formatRange(h)}
+                </Text>
+              ))}
+            </>
           ) : null}
-
-          {planning.horaires.map((horaire) => (
-            <Text
-              key={horaire.id}
-              style={[styles.text, horaire.id === salarie?.idHoraire && styles.mine]}
-            >
-              {horaire.libelle} : {formatHour(horaire.heureDebut)} - {formatHour(horaire.heureFin)}
-              {horaire.id === salarie?.idHoraire ? " (le vôtre)" : ""}
-            </Text>
-          ))}
+          
         </View>
       ) : null}
 

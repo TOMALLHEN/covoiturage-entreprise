@@ -55,16 +55,27 @@ export default function SearchScreen() {
       keyExtractor={(trajet) => String(trajet.idTrajet)}
       ListHeaderComponent={
         <>
-          <Input label="Ville ou adresse de départ" value={depart} onChangeText={setDepart} />
+          <Text style={styles.title}>Trouver un conducteur</Text>
+          <Text style={styles.hint}>
+            Indiquez d'où vous partez, puis touchez un trajet pour le réserver.
+          </Text>
+
+          <Input
+            label="D'où partez-vous ?"
+            placeholder="Exemple : Arras"
+            value={depart}
+            onChangeText={setDepart}
+          />
 
           {horaire ? (
             <View style={styles.filter}>
-              <Text style={styles.label}>Compatibles avec mon horaire</Text>
+              <Text style={styles.label}>Seulement aux heures de mon travail</Text>
               <Switch value={compatibles} onValueChange={setCompatibles} />
             </View>
           ) : null}
         </>
       }
+
       renderItem={({ item }) => (
         <TripCard
           trajet={item}

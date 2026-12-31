@@ -17,7 +17,6 @@ export const profileStyles = StyleSheet.create({
     fontSize: theme.typography.subtitle,
     fontWeight: "bold",
     color: theme.colors.text,
-    marginBottom: theme.spacing.sm,
   },
 
   text: {
@@ -25,8 +24,15 @@ export const profileStyles = StyleSheet.create({
     color: theme.colors.textSecondary,
   },
 
+  section: {
+    marginTop: theme.spacing.md,
+    fontSize: theme.typography.small,
+    color: theme.colors.textSecondary,
+  },
+
   mine: {
-    color: theme.colors.primary,
+    fontSize: theme.typography.subtitle,
     fontWeight: "bold",
+    color: theme.colors.primary,
   },
 });
