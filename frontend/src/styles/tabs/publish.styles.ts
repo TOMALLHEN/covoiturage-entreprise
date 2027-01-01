@@ -6,11 +6,42 @@ export const publishStyles = StyleSheet.create({
     padding: theme.spacing.lg,
   },
 
-  title: {
-    fontSize: theme.typography.subtitle,
+  row: {
+    flexDirection: "row",
+    gap: theme.spacing.md,
+  },
+
+  half: {
+    flex: 1,
+  },
+
+  large: {
+    flex: 2,
+  },
+
+  link: {
+    textAlign: "center",
+    marginBottom: theme.spacing.md,
+    color: theme.colors.text,
+  },
+
+  card: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+  },
+
+  cardTitle: {
+    fontSize: theme.typography.body,
     fontWeight: "bold",
     color: theme.colors.text,
-    marginBottom: theme.spacing.md,
+  },
+
+  cardText: {
+    marginTop: theme.spacing.xs,
+    fontSize: theme.typography.small,
+    color: theme.colors.textSecondary,
   },
 
   message: {

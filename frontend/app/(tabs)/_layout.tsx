@@ -39,16 +39,14 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="leaderboard"
-        options={{ title: "Classement", tabBarIcon: icon("trophy-outline") }}
+        options={{ title: "Classement", headerShown: false, tabBarIcon: icon("trophy-outline") }}
       />
       <Tabs.Screen
         name="profile"
         options={{ title: "Profil", headerShown: false, tabBarIcon: icon("person-outline") }}
       />      
       {/* Accessible depuis l'accueil, sans onglet */}
-      <Tabs.Screen 
-        name="publish"
-        options={{ title: "Proposer un trajet", href: null }} />
-      </Tabs>
+      
+    </Tabs>
   );
 }

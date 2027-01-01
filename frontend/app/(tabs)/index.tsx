@@ -64,7 +64,7 @@ export default function HomeScreen() {
       </Pressable>
       <Pressable
         style={[loginStyles.button, loginStyles.secondaryButton]}
-        onPress={() => router.push("/publish")}
+        onPress={() => router.push("/trips/publish")}
       >
         <Text style={loginStyles.buttonText}>Proposer un trajet</Text>
       </Pressable>

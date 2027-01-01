@@ -1,23 +1,24 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, ScrollView, Text } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { ApiError } from "../../src/api/apiClient";
 import { createTrip } from "../../src/api/tripsApi";
 import { createVehicle, getMyVehicles } from "../../src/api/vehiclesApi";
+import { AppHeader } from "../../src/components/AppHeader";
 import { Input } from "../../src/components/Input";
 import { loginStyles } from "../../src/styles/auth/login.styles";
 import { publishStyles as styles } from "../../src/styles/tabs/publish.styles";
 import { theme } from "../../src/theme";
 import type { Vehicule } from "../../src/types/vehicle.types";
-import { parseDateTime, toApiDateTime } from "../../src/utils/dateUtils";
-import { geocode } from "../../src/utils/locationUtils";
+import { formatTime, parseDateTime, toApiDateTime } from "../../src/utils/dateUtils";
+import { geocode, getCurrentAddress } from "../../src/utils/locationUtils";
 
 const EMPTY_FORM = {
   depart: "",
-  arrivee: "",
+  arrivee: "CESI Arras",
   date: "",
   heure: "",
-  duree: "",
+  duree: "25",
   places: "",
 };
 
@@ -40,6 +41,16 @@ export default function PublishScreen() {
 
   function update(field: keyof typeof EMPTY_FORM, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  async function handleLocate() {
+    setMessage("Recherche de votre position...");
+    try {
+      update("depart", await getCurrentAddress());
+      setMessage("");
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Position indisponible.");
+    }
   }
 
   async function handleAddVehicle() {
@@ -106,24 +117,57 @@ export default function PublishScreen() {
     }
   }
 
+  // Heure d'arrivée affichée avant de publier
+  const saisie = parseDateTime(form.date, form.heure);
+  const arrivee =
+    saisie && Number(form.duree) > 0
+      ? formatTime(toApiDateTime(new Date(saisie.getTime() + Number(form.duree) * 60000)))
+      : null;
+
   return (
     <ScrollView
       style={theme.layout.screen}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
+      contentInsetAdjustmentBehavior="automatic"
       automaticallyAdjustKeyboardInsets
     >
       {vehicule ? (
         <>
-          <Text style={styles.title}>
-            Véhicule : {vehicule.marque} {vehicule.modele}
-          </Text>
-          <Input label="Adresse de départ" value={form.depart} onChangeText={(v) => update("depart", v)} />
-          <Input label="Adresse d'arrivée" value={form.arrivee} onChangeText={(v) => update("arrivee", v)} />
-          <Input label="Date (JJ/MM/AAAA)" value={form.date} onChangeText={(v) => update("date", v)} />
-          <Input label="Heure (HH:MM)" value={form.heure} onChangeText={(v) => update("heure", v)} />
+          <AppHeader title="Proposer un trajet" subtitle="Renseignez les détails avant de publier." />
+
+          <Input label="Départ" value={form.depart} onChangeText={(v) => update("depart", v)} />
+          <Pressable onPress={handleLocate}>
+            <Text style={styles.link}>Utiliser ma position actuelle</Text>
+          </Pressable>
+          <Input label="Arrivée" value={form.arrivee} onChangeText={(v) => update("arrivee", v)} />
+
+          <View style={styles.row}>
+            <View style={styles.half}>
+              <Input label="Date" placeholder="JJ/MM/AAAA" value={form.date} onChangeText={(v) => update("date", v)} />
+            </View>
+            <View style={styles.half}>
+              <Input label="Heure de départ" placeholder="08:10" value={form.heure} onChangeText={(v) => update("heure", v)} />
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <View style={styles.large}>
+              <Input label="Véhicule" value={`${vehicule.marque} ${vehicule.modele}`} editable={false} />
+            </View>
+            <View style={styles.half}>
+              <Input label="Places" value={form.places} onChangeText={(v) => update("places", v)} keyboardType="number-pad" />
+            </View>
+          </View>
+
           <Input label="Durée en minutes" value={form.duree} onChangeText={(v) => update("duree", v)} keyboardType="number-pad" />
-          <Input label="Places proposées" value={form.places} onChangeText={(v) => update("places", v)} keyboardType="number-pad" />
+
+          {arrivee ? (
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>Arrivée estimée à {arrivee}</Text>
+              <Text style={styles.cardText}>{form.duree} min · estimation à confirmer</Text>
+            </View>
+          ) : null}
 
           <Pressable style={loginStyles.button} onPress={() => handlePublish(vehicule)} disabled={submitting}>
             <Text style={loginStyles.buttonText}>
@@ -133,13 +177,14 @@ export default function PublishScreen() {
         </>
       ) : (
         <>
-          <Text style={styles.title}>Ajoutez d'abord votre véhicule</Text>
+          <AppHeader title="Ajouter un véhicule" subtitle="Nécessaire avant de proposer un trajet." />
+
           <Input label="Marque" value={marque} onChangeText={setMarque} />
           <Input label="Modèle" value={modele} onChangeText={setModele} />
           <Input label="Places passagers" value={capacite} onChangeText={setCapacite} keyboardType="number-pad" />
 
           <Pressable style={loginStyles.button} onPress={handleAddVehicle} disabled={submitting}>
-            <Text style={loginStyles.buttonText}>Ajouter le véhicule</Text>
+            <Text style={loginStyles.buttonText}>Enregistrer le véhicule</Text>
           </Pressable>
         </>
       )}

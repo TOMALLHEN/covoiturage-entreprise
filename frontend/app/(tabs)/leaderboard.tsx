@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 
 import { getLeaderboard } from "../../src/api/leaderboardApi";
+import { AppHeader } from "../../src/components/AppHeader";
 import { useAuth } from "../../src/context/AuthContext";
 import { leaderboardStyles as styles } from "../../src/styles/tabs/leaderboard.styles";
 import { theme } from "../../src/theme";
@@ -32,21 +33,40 @@ export default function LeaderboardScreen() {
     }, [load])
   );
 
+  const total = classement.reduce((somme, item) => somme + item.nombreCovoiturages, 0);
+
   return (
     <FlatList
       style={theme.layout.screen}
       contentContainerStyle={styles.list}
       data={classement}
       keyExtractor={(item) => String(item.idSalarie)}
-      renderItem={({ item, index }) => (
-        <View style={styles.row}>
-          <Text style={styles.name}>
-            {index + 1}. {item.prenom} {item.nom}
-            {item.idSalarie === salarie?.idSalarie ? " (vous)" : ""}
-          </Text>
-          <Text style={styles.points}>{item.nombreCovoiturages} pts</Text>
-        </View>
-      )}
+      ListHeaderComponent={
+        <AppHeader
+          title="Le classement"
+          subtitle={`${total} covoiturage(s) validé(s) · Chaque covoiturage compte.`}
+        />
+      }
+      renderItem={({ item, index }) => {
+        const premier = index === 0;
+        const rang = String(index + 1).padStart(2, "0");
+        const vous = item.idSalarie === salarie?.idSalarie ? " · Vous" : "";
+
+        return (
+          <View style={[styles.card, premier && styles.first]}>
+            <Text style={premier ? styles.firstRank : styles.rank}>{rang}</Text>
+            <View style={styles.infos}>
+              <Text style={premier ? styles.firstName : styles.name}>
+                {item.prenom} {item.nom}
+                {vous}
+              </Text>
+              <Text style={premier ? styles.firstPoints : styles.points}>
+                {item.nombreCovoiturages} covoiturage(s) validé(s)
+              </Text>
+            </View>
+          </View>
+        );
+      }}
       refreshing={loading}
       onRefresh={load}
       ListEmptyComponent={

@@ -82,7 +82,7 @@ export default function SearchScreen() {
                 onPress={() => setCompatibles(!compatibles)}
               />
             ) : null}
-            <Chip label="+ Proposer" onPress={() => router.push("/publish")} />
+            <Chip label="+ Proposer" onPress={() => router.push("/trips/publish")} />
           </View>
 
           <Text style={styles.count}>{resultats.length} trajet(s) correspondent</Text>

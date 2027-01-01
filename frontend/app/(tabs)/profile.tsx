@@ -115,7 +115,7 @@ export default function ProfileScreen() {
 
       <Pressable
         style={styles.card}
-        onPress={() => router.push("/publish")}
+        onPress={() => router.push("/trips/publish")}
         disabled={!!vehicule}
       >
         <Text style={styles.title}>
