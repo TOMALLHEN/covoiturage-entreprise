@@ -7,48 +7,40 @@ export const profileStyles = StyleSheet.create({
     paddingTop: 64,
   },
 
-  row: {
+  identity: {
     flexDirection: "row",
+    alignItems: "center",
     gap: theme.spacing.md,
+    marginBottom: theme.spacing.xl,
   },
 
-  half: {
-    flex: 1,
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.accent,
+    justifyContent: "center",
+    alignItems: "center",
   },
 
-  link: {
-    textAlign: "center",
-    marginBottom: theme.spacing.md,
-    color: theme.colors.text,
-  },
-
-  email: {
-    marginBottom: theme.spacing.md,
-    color: theme.colors.textSecondary,
-  },
-
-  card: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.md,
-  },
-
-  title: {
-    fontSize: theme.typography.body,
+  initials: {
+    fontSize: theme.typography.title,
     fontWeight: "bold",
     color: theme.colors.text,
   },
 
-  text: {
-    marginTop: theme.spacing.xs,
-    fontSize: theme.typography.small,
-    color: theme.colors.textSecondary,
+  infos: {
+    flex: 1,
   },
 
-  note: {
-    marginTop: theme.spacing.lg,
-    fontSize: theme.typography.small,
+  name: {
+    fontSize: theme.typography.title,
+    fontWeight: "bold",
+    color: theme.colors.text,
+  },
+
+  job: {
+    marginTop: theme.spacing.xs,
     color: theme.colors.textSecondary,
   },
 });

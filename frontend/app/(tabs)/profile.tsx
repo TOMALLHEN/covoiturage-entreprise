@@ -5,139 +5,84 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { getServiceSchedules } from "../../src/api/schedulesApi";
 import { getMyVehicles } from "../../src/api/vehiclesApi";
 import { AppHeader } from "../../src/components/AppHeader";
-import { Input } from "../../src/components/Input";
+import { MenuCard } from "../../src/components/MenuCard";
 import { useAuth } from "../../src/context/AuthContext";
 import { loginStyles } from "../../src/styles/auth/login.styles";
 import { profileStyles as styles } from "../../src/styles/tabs/profile.styles";
 import { theme } from "../../src/theme";
-import type { Vehicule } from "../../src/types/vehicle.types";
-import { getCurrentAddress } from "../../src/utils/locationUtils";
 
 type Planning = Awaited<ReturnType<typeof getServiceSchedules>>;
 
 export default function ProfileScreen() {
-  const { salarie, logout, updateProfile } = useAuth();
-  const [prenom, setPrenom] = useState(salarie?.prenom ?? "");
-  const [nom, setNom] = useState(salarie?.nom ?? "");
-  const [adresse, setAdresse] = useState(salarie?.adresseDomicile ?? "");
+  const { salarie, logout } = useAuth();
   const [planning, setPlanning] = useState<Planning | null>(null);
-  const [vehicule, setVehicule] = useState<Vehicule | null>(null);
-  const [message, setMessage] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [nombre, setNombre] = useState(0);
+  const [error, setError] = useState("");
 
-  // ----- Poste, horaire et véhicule -----
   useFocusEffect(
     useCallback(() => {
       if (!salarie) {
         return;
       }
 
+      setError("");
       Promise.all([getServiceSchedules(salarie.idPoste), getMyVehicles()])
         .then(([horaires, vehicules]) => {
           setPlanning(horaires);
-          setVehicule(vehicules[0] ?? null);
+          setNombre(vehicules.length);
         })
-        .catch(() => setMessage("Impossible de charger votre profil."));
+        .catch(() => setError("Impossible de charger votre profil."));
     }, [salarie])
   );
 
-  // ----- Géolocalisation -----
-  async function handleLocate() {
-    setMessage("Recherche de votre position...");
-    try {
-      setAdresse(await getCurrentAddress());
-      setMessage("");
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Position indisponible.");
-    }
-  }
-
-  // ----- Enregistrement -----
-  async function handleSave() {
-    if (!prenom.trim() || !nom.trim() || !adresse.trim()) {
-      return setMessage("Remplissez le prénom, le nom et l'adresse.");
-    }
-
-    setSubmitting(true);
-    setMessage("");
-    try {
-      await updateProfile({
-        prenom: prenom.trim(),
-        nom: nom.trim(),
-        adresseDomicile: adresse.trim(),
-      });
-      setMessage("Vos informations sont enregistrées.");
-    } catch {
-      setMessage("L'enregistrement a échoué.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
   const horaire = planning?.horaires.find((h) => h.id === salarie?.idHoraire);
+  const initiales = `${salarie?.prenom[0] ?? ""}${salarie?.nom[0] ?? ""}`.toUpperCase();
 
-  // ----- Affichage -----
   return (
-    <ScrollView
-      style={theme.layout.screen}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-    >
-      <AppHeader title="Mon profil" subtitle="Informations, véhicule et horaire." />
+    <ScrollView style={theme.layout.screen} contentContainerStyle={styles.content}>
+      <AppHeader title="Mon profil" subtitle="Votre espace personnel." />
 
-      <View style={styles.row}>
-        <View style={styles.half}>
-          <Input label="Prénom" value={prenom} onChangeText={setPrenom} />
+      <View style={styles.identity}>
+        <View style={styles.avatar}>
+          <Text style={styles.initials}>{initiales}</Text>
         </View>
-        <View style={styles.half}>
-          <Input label="Nom" value={nom} onChangeText={setNom} />
+        <View style={styles.infos}>
+          <Text style={styles.name}>
+            {salarie?.prenom} {salarie?.nom}
+          </Text>
+          {planning ? (
+            <Text style={styles.job}>
+              {planning.poste.nom} · {planning.service.nom}
+            </Text>
+          ) : null}
         </View>
       </View>
-      <Input label="Adresse du domicile" value={adresse} onChangeText={setAdresse} />
-      <Pressable onPress={handleLocate}>
-        <Text style={styles.link}>Utiliser ma position actuelle</Text>
-      </Pressable>
 
-      <Text style={styles.email}>{salarie?.email}</Text>
+      <MenuCard
+        title="Mes informations"
+        text="Profil et adresse"
+        onPress={() => router.push("/account/information")}
+      />
+      <MenuCard
+        title="Mes véhicules"
+        text={`${nombre} véhicule(s) enregistré(s)`}
+        onPress={() => router.push("/account/vehicles")}
+      />
+      <MenuCard
+        title="Mes horaires"
+        text={
+          horaire
+            ? `${horaire.libelle} · ${horaire.heureDebut.slice(0, 5)}–${horaire.heureFin.slice(0, 5)}`
+            : "Non renseigné"
+        }
+        onPress={() => router.push("/account/schedule")}
+      />
 
-      {planning ? (
-        <View style={styles.card}>
-          <Text style={styles.title}>Poste · {planning.poste.nom}</Text>
-          <Text style={styles.text}>
-            {planning.service.nom} ·{" "}
-            {horaire
-              ? `${horaire.libelle} ${horaire.heureDebut.slice(0, 5)}–${horaire.heureFin.slice(0, 5)}`
-              : "horaire non renseigné"}
-          </Text>
-        </View>
-      ) : null}
+      {error ? <Text style={styles.job}>{error}</Text> : null}
 
-      <Pressable
-        style={styles.card}
-        onPress={() => router.push("/trips/publish")}
-        disabled={!!vehicule}
-      >
-        <Text style={styles.title}>
-          {vehicule ? `Mon véhicule · ${vehicule.marque} ${vehicule.modele}` : "Mon véhicule"}
-        </Text>
-        <Text style={styles.text}>
-          {vehicule ? `${vehicule.placesPassagers} places passagers` : "Ajouter un véhicule ›"}
-        </Text>
-      </Pressable>
-
-      {message ? <Text style={styles.link}>{message}</Text> : null}
-
-      <Pressable style={loginStyles.button} onPress={handleSave} disabled={submitting}>
-        <Text style={loginStyles.buttonText}>
-          {submitting ? "Enregistrement..." : "Enregistrer mes informations"}
-        </Text>
-      </Pressable>
       <Pressable style={[loginStyles.button, loginStyles.secondaryButton]} onPress={logout}>
         <Text style={loginStyles.buttonText}>Se déconnecter</Text>
       </Pressable>
-
-      <Text style={styles.note}>Affectations gérées par un administrateur.</Text>
     </ScrollView>
   );
 }
