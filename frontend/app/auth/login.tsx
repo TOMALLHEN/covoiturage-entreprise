@@ -40,8 +40,12 @@ export default function LoginScreen() {
       style={theme.layout.screen}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <AppHeader title="Heureux de vous revoir." subtitle="Connectez-vous à votre espace." />
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: theme.spacing.md }]}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled" >
+          
+       <AppHeader title="Heureux de vous revoir." subtitle="Connectez-vous à votre espace." />
 
         <Input
           label="Adresse e-mail"

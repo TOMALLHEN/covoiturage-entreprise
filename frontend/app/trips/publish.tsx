@@ -1,5 +1,6 @@
-import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import * as Location from "expo-location";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { ApiError } from "../../src/api/apiClient";
 import { createTrip } from "../../src/api/tripsApi";
@@ -30,6 +31,16 @@ export default function PublishScreen() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  // Explique pourquoi on demande la position, avant la demande du téléphone
+  useEffect(() => {
+    Location.getForegroundPermissionsAsync().then(({ status }) => {
+      if (status === "undetermined") {
+        router.push("/trips/location");
+      }
+    });
+  }, []);
+
 
   useFocusEffect(
     useCallback(() => {

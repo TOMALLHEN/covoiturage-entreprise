@@ -22,6 +22,11 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="trips/[id]" options={retour} />
         <Stack.Screen name="trips/publish" options={retour} />
+        <Stack.Screen name="trips/location" options={retour} />
+        <Stack.Screen name="trips/confirmed/[id]" />
+
+
+        
         <Stack.Screen name="trips/mine/[id]" options={retour} />
         <Stack.Screen name="trips/edit/[id]" options={retour} />
         <Stack.Screen name="trips/cancel/[id]" options={retour} />

@@ -96,7 +96,8 @@ export default function RegisterScreen() {
   return (
     <ScrollView
       style={theme.layout.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: theme.spacing.md }]}
+      contentInsetAdjustmentBehavior="automatic"      
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >

@@ -1,5 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { ApiError } from "../../src/api/apiClient";
 import { bookTrip } from "../../src/api/bookingsApi";
@@ -29,8 +28,10 @@ export default function TripScreen() {
     setMessage("");
     try {
       await bookTrip(idTrajet);
-      setMessage("Votre place est réservée.");
-    } catch (e) {
+      router.replace({ pathname: "/trips/confirmed/[id]", params: { id: idTrajet } });
+    }
+    
+    catch (e) {
       setMessage(
         e instanceof ApiError && e.status === 409
           ? "Réservation impossible : trajet complet, fermé ou déjà réservé."
