@@ -7,12 +7,10 @@ export const myTripsStyles = StyleSheet.create({
     paddingTop: 64,
   },
 
-  section: {
-    marginTop: theme.spacing.md,
+  chips: {
+    flexDirection: "row",
+    gap: theme.spacing.sm,
     marginBottom: theme.spacing.md,
-    fontSize: theme.typography.subtitle,
-    fontWeight: "bold",
-    color: theme.colors.text,
   },
 
   info: {
@@ -23,14 +21,5 @@ export const myTripsStyles = StyleSheet.create({
   cancel: {
     marginBottom: theme.spacing.lg,
     color: theme.colors.error,
-  },
-
-  done: {
-    marginBottom: theme.spacing.lg,
-    color: theme.colors.success,
-  },
-
-  message: {
-    color: theme.colors.textSecondary,
   },
 });

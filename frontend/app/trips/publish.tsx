@@ -10,7 +10,7 @@ import { loginStyles } from "../../src/styles/auth/login.styles";
 import { publishStyles as styles } from "../../src/styles/tabs/publish.styles";
 import { theme } from "../../src/theme";
 import type { Vehicule } from "../../src/types/vehicle.types";
-import { formatTime, parseDateTime, toApiDateTime } from "../../src/utils/dateUtils";
+import { formatTime, maskDate, maskTime, parseDateTime, toApiDateTime } from "../../src/utils/dateUtils";
 import { geocode, getCurrentAddress } from "../../src/utils/locationUtils";
 
 const EMPTY_FORM = {
@@ -144,10 +144,10 @@ export default function PublishScreen() {
 
           <View style={styles.row}>
             <View style={styles.half}>
-              <Input label="Date" placeholder="JJ/MM/AAAA" value={form.date} onChangeText={(v) => update("date", v)} />
+              <Input label="Date" placeholder="JJ/MM/AAAA" value={form.date} onChangeText={(v) => update("date", maskDate(v))} keyboardType="number-pad" />
             </View>
             <View style={styles.half}>
-              <Input label="Heure de départ" placeholder="08:10" value={form.heure} onChangeText={(v) => update("heure", v)} />
+              <Input label="Heure de départ" placeholder="08:10" value={form.heure} onChangeText={(v) => update("heure", maskTime(v))} keyboardType="number-pad" />
             </View>
           </View>
 

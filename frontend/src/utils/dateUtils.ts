@@ -41,3 +41,15 @@ export function formatDay(value: string) {
 export function durationMinutes(start: string, end: string) {
   return Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60000);
 }
+
+// Ajoute les "/" pendant la saisie : "05012027" devient "05/01/2027"
+export function maskDate(value: string) {
+  const c = value.replace(/\D/g, "").slice(0, 8);
+  return [c.slice(0, 2), c.slice(2, 4), c.slice(4)].filter(Boolean).join("/");
+}
+
+// Ajoute les ":" pendant la saisie : "0830" devient "08:30"
+export function maskTime(value: string) {
+  const c = value.replace(/\D/g, "").slice(0, 4);
+  return [c.slice(0, 2), c.slice(2)].filter(Boolean).join(":");
+}

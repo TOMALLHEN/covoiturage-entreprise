@@ -43,6 +43,29 @@ export const detailStyles = StyleSheet.create({
     color: theme.colors.text,
   },
 
+  section: {
+    marginTop: theme.spacing.xl,
+    marginBottom: theme.spacing.md,
+    fontSize: theme.typography.subtitle,
+    fontWeight: "bold",
+    color: theme.colors.text,
+  },
+
+  question: {
+    marginTop: theme.spacing.xl,
+    marginBottom: theme.spacing.md,
+    fontSize: theme.typography.title,
+    fontWeight: "bold",
+    color: theme.colors.text,
+  },
+
+  check: {
+    marginTop: theme.spacing.xl,
+    textAlign: "center",
+    fontSize: 72,
+    color: theme.colors.success,
+  },
+
   message: {
     marginTop: theme.spacing.lg,
     textAlign: "center",

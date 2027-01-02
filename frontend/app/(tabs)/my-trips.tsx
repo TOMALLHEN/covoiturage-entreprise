@@ -2,14 +2,10 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 
-import {
-  cancelBooking,
-  getMyBookings,
-  getTripBookings,
-  validateBooking,
-} from "../../src/api/bookingsApi";
-import { cancelTrip, getMyTrips, getTrip } from "../../src/api/tripsApi";
+import { cancelBooking, getMyBookings } from "../../src/api/bookingsApi";
+import { getMyTrips, getTrip } from "../../src/api/tripsApi";
 import { AppHeader } from "../../src/components/AppHeader";
+import { Chip } from "../../src/components/Chip";
 import { TripCard } from "../../src/components/TripCard";
 import { loginStyles } from "../../src/styles/auth/login.styles";
 import { myTripsStyles as styles } from "../../src/styles/tabs/my-trips.styles";
@@ -17,174 +13,148 @@ import { theme } from "../../src/theme";
 import type { Participation } from "../../src/types/booking.types";
 import type { Trajet } from "../../src/types/trip.types";
 
-// Une réservation et le trajet qui lui correspond
-type Reservation = {
-  participation: Participation;
+// Un trajet de la liste, avec ma réservation si je suis passager
+type Ligne = {
   trajet: Trajet;
+  participation?: Participation;
 };
 
-// Un trajet que je conduis et ses réservations actives
-type Propose = {
-  trajet: Trajet;
-  passagers: Participation[];
-};
-
-// Ouvre l'écran de détail d'un trajet
-function openTrip(id: number) {
-  router.push({ pathname: "/trips/[id]", params: { id } });
+// Le texte affiché sous la carte
+function statut({ trajet, participation }: Ligne) {
+  if (trajet.statut === "ANNULE" || participation?.statut === "ANNULEE") {
+    return "Annulé";
+  }
+  if (participation?.statut === "VALIDEE") {
+    return "Trajet validé";
+  }
+  return "";
 }
 
-// Demande une confirmation avant une annulation
-function confirm(question: string, action: () => void) {
-  Alert.alert(question, undefined, [
-    { text: "Non", style: "cancel" },
-    { text: "Oui, annuler", style: "destructive", onPress: action },
-  ]);
+// À venir : ni parti, ni annulé
+function aVenir(ligne: Ligne) {
+  return statut(ligne) !== "Annulé" && new Date(ligne.trajet.departPrevuLe) > new Date();
 }
 
 export default function MyTripsScreen() {
-  // ----- Données affichées -----
-  const [reservations, setReservations] = useState<Reservation[]>([]);
-  const [proposes, setProposes] = useState<Propose[]>([]);
+  const [reservations, setReservations] = useState<Ligne[]>([]);
+  const [proposes, setProposes] = useState<Ligne[]>([]);
+  // null = aucun filtre coché
+  const [role, setRole] = useState<"passager" | "conducteur" | null>(null);
+  const [periode, setPeriode] = useState<"avenir" | "historique" | null>(null);
   const [message, setMessage] = useState("Chargement...");
 
-  // ----- Chargement -----
   const load = useCallback(async () => {
     try {
-      const [mesTrajets, participations] = await Promise.all([
-        getMyTrips(),
-        getMyBookings(),
-      ]);
+      const [mesTrajets, participations] = await Promise.all([getMyTrips(), getMyBookings()]);
 
       // Une réservation ne contient que l'id du trajet : on va le chercher
       const mesReservations = await Promise.all(
-        participations
-          .filter((p) => p.statut !== "ANNULEE")
-          .map(async (participation) => ({
-            participation,
-            trajet: await getTrip(participation.idTrajet),
-          }))
-      );
-
-      const mesPropositions = await Promise.all(
-        mesTrajets
-          .filter((t) => t.statut !== "ANNULE")
-          .map(async (trajet) => ({
-            trajet,
-            passagers: (await getTripBookings(trajet.idTrajet)).filter(
-              (p) => p.statut !== "ANNULEE"
-            ),
-          }))
+        participations.map(async (participation) => ({
+          participation,
+          trajet: await getTrip(participation.idTrajet),
+        }))
       );
 
       setReservations(mesReservations);
-      setProposes(mesPropositions);
+      setProposes(mesTrajets.map((trajet) => ({ trajet })));
       setMessage("");
     } catch {
       setMessage("Impossible de charger vos trajets.");
     }
   }, []);
 
-  // Recharge à chaque fois que l'écran s'affiche
   useFocusEffect(
     useCallback(() => {
       load();
     }, [load])
   );
 
-  // Envoie une action au serveur puis recharge la liste
-  async function run(action: () => Promise<unknown>, erreur: string) {
-    try {
-      await action();
-      await load();
-    } catch {
-      setMessage(erreur);
-    }
+  // Demande une confirmation puis annule ma réservation
+  function annuler(idParticipation: number) {
+    Alert.alert("Annuler cette réservation ?", undefined, [
+      { text: "Non", style: "cancel" },
+      {
+        text: "Oui, annuler",
+        style: "destructive",
+        onPress: () =>
+          cancelBooking(idParticipation)
+            .then(load)
+            .catch(() => setMessage("Annulation impossible.")),
+      },
+    ]);
   }
 
-  // ----- Affichage -----
+  // Sans filtre coché, on affiche tout, dans l'ordre des départs
+  const lignes = [...reservations, ...proposes]
+    .filter((ligne) => !role || (role === "passager") === !!ligne.participation)
+    .filter((ligne) => !periode || (periode === "avenir") === aVenir(ligne))
+    .sort((a, b) => a.trajet.departPrevuLe.localeCompare(b.trajet.departPrevuLe));
+
   return (
     <ScrollView style={theme.layout.screen} contentContainerStyle={styles.content}>
-      <AppHeader
-        title="Mes covoiturages"
-        subtitle="Réservations et trajets proposés au même endroit."
-      />
+      <AppHeader title="Mes covoiturages" subtitle="Vos trajets à venir et votre historique." />
 
-      {message ? <Text style={styles.message}>{message}</Text> : null}
+      <View style={styles.chips}>
+        <Chip
+          label="Mes réservations"
+          active={role === "passager"}
+          onPress={() => setRole(role === "passager" ? null : "passager")}
+        />
+        <Chip
+          label="Trajets proposés"
+          active={role === "conducteur"}
+          onPress={() => setRole(role === "conducteur" ? null : "conducteur")}
+        />
+      </View>
+      <View style={styles.chips}>
+        <Chip
+          label="À venir"
+          active={periode === "avenir"}
+          onPress={() => setPeriode(periode === "avenir" ? null : "avenir")}
+        />
+        <Chip
+          label="Historique"
+          active={periode === "historique"}
+          onPress={() => setPeriode(periode === "historique" ? null : "historique")}
+        />
+      </View>
 
-      {/* Trajets où je suis passager */}
-      <Text style={styles.section}>Mes réservations</Text>
-      {reservations.length === 0 ? (
-        <Text style={styles.info}>Aucune réservation.</Text>
-      ) : null}
+      {message ? <Text style={styles.info}>{message}</Text> : null}
+      {!message && lignes.length === 0 ? <Text style={styles.info}>Aucun trajet.</Text> : null}
 
-      {reservations.map(({ participation, trajet }) => (
-        <View key={participation.idParticipation}>
-          <TripCard trajet={trajet} onPress={() => openTrip(trajet.idTrajet)} />
-
-          {participation.statut === "RESERVEE" ? (
-            <Pressable
-              onPress={() =>
-                confirm("Annuler cette réservation ?", () =>
-                  run(
-                    () => cancelBooking(participation.idParticipation),
-                    "Annulation impossible."
-                  )
-                )
-              }
-            >
-              <Text style={styles.cancel}>Annuler ma réservation</Text>
-            </Pressable>
-          ) : (
-            <Text style={styles.done}>Trajet validé</Text>
-          )}
-        </View>
-      ))}
-
-      {/* Trajets où je suis conducteur */}
-      <Text style={styles.section}>Mes trajets proposés</Text>
-      {proposes.length === 0 ? (
-        <Text style={styles.info}>Aucun trajet proposé.</Text>
-      ) : null}
-
-      {proposes.map(({ trajet, passagers }) => {
-        const aValider = passagers.filter((p) => p.statut === "RESERVEE");
-        const parti = new Date(trajet.departPrevuLe) <= new Date();
+      {lignes.map((ligne) => {
+        const { trajet, participation } = ligne;
 
         return (
-          <View key={trajet.idTrajet}>
-            <TripCard trajet={trajet} onPress={() => openTrip(trajet.idTrajet)} />
-            <Text style={styles.info}>{passagers.length} passager(s)</Text>
+          <View key={participation ? `r${participation.idParticipation}` : `p${trajet.idTrajet}`}>
+            <TripCard
+              trajet={trajet}
+              onPress={() =>
+                router.push({
+                  pathname: participation ? "/trips/[id]" : "/trips/mine/[id]",
+                  params: { id: trajet.idTrajet },
+                })
+              }
+            />
+            <Text style={styles.info}>
+              {participation ? "Ma réservation" : "Mon trajet proposé"}
+              {statut(ligne) ? ` · ${statut(ligne)}` : ""}
+            </Text>
 
-            {parti && aValider.length > 0 ? (
-              <Pressable
-                style={[loginStyles.button, loginStyles.secondaryButton]}
-                onPress={() =>
-                  run(
-                    () =>
-                      Promise.all(aValider.map((p) => validateBooking(p.idParticipation))),
-                    "Validation impossible."
-                  )
-                }
-              >
-                <Text style={loginStyles.buttonText}>Valider le trajet effectué</Text>
-              </Pressable>
-            ) : null}
-
-            {!parti ? (
-              <Pressable
-                onPress={() =>
-                  confirm("Annuler ce trajet ?", () =>
-                    run(() => cancelTrip(trajet.idTrajet), "Annulation impossible.")
-                  )
-                }
-              >
-                <Text style={styles.cancel}>Annuler mon trajet</Text>
+            {participation?.statut === "RESERVEE" && aVenir(ligne) ? (
+              <Pressable onPress={() => annuler(participation.idParticipation)}>
+                <Text style={styles.cancel}>Annuler ma réservation</Text>
               </Pressable>
             ) : null}
           </View>
         );
       })}
+
+      {role !== "passager" ? (
+        <Pressable style={loginStyles.button} onPress={() => router.push("/trips/publish")}>
+          <Text style={loginStyles.buttonText}>Proposer un autre trajet</Text>
+        </Pressable>
+      ) : null}
     </ScrollView>
   );
 }

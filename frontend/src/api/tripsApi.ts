@@ -39,3 +39,10 @@ export function cancelTrip(id: number) {
     method: "POST",
   });
 }
+
+export function updateTrip(id: number, trajet: NouveauTrajet) {
+  return apiFetch<Trajet>(`/api/trajets/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(trajet),
+  });
+}
